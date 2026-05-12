@@ -105,7 +105,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         secure: process.env.NODE_ENV === 'production',
         sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
         maxAge: COOKIE_MAX_AGE,
-        path: `/p/${slug}`,
+        path: '/',
       })
 
       return response
