@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "dotenv -e .env.local -- sh -c 'next dev -p $PORT'",
+    "dev": "next dev --port 5001",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
