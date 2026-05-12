@@ -14,7 +14,6 @@ export default function NewProjectPage() {
   const [projectName, setProjectName] = useState('')
   const [pin, setPin] = useState('')
   const [accentColor, setAccentColor] = useState(PRESET_COLORS[0].hex)
-  const [recoveryEmail, setRecoveryEmail] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -34,7 +33,6 @@ export default function NewProjectPage() {
         projectName,
         pin,
         accentColor,
-        recoveryEmail: recoveryEmail || undefined,
       })
       router.push(`/editor/${project.id}`)
     } catch (err) {
@@ -93,17 +91,6 @@ export default function NewProjectPage() {
                 </label>
                 <ColorPicker value={accentColor} onChange={setAccentColor} />
               </div>
-
-              <Input
-                type="email"
-                label="Recovery Email (optional)"
-                placeholder="you@example.com"
-                value={recoveryEmail}
-                onChange={(e) => setRecoveryEmail(e.target.value)}
-              />
-              <p className="text-xs text-gray-500 -mt-3">
-                We&apos;ll send your admin link here if you lose it
-              </p>
 
               <div className="flex gap-3 pt-2">
                 <Button

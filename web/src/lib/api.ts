@@ -7,7 +7,6 @@ export interface Portal {
   accentColor: string
   links: PortalLink[]
   createdAt: string
-  recoveryEmail?: string
 }
 
 export interface PortalLink {
@@ -84,7 +83,6 @@ export const api = {
     projectName: string
     pin: string
     accentColor?: string
-    recoveryEmail?: string
   }): Promise<Portal> {
     const result = await request<Portal & { adminToken: string }>('/api/portals', {
       method: 'POST',

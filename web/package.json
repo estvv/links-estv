@@ -11,7 +11,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "tsx -r dotenv-flow/config prisma/seed.ts",
     "db:studio": "prisma studio",
     "db:push": "prisma db push"
   },
@@ -23,6 +23,7 @@
     "@vercel/analytics": "^2.0.1",
     "bcrypt": "^5.1.1",
     "clsx": "^2.1.1",
+    "dotenv-flow": "^4.1.0",
     "lucide-react": "^0.447.0",
     "next": "^16.2.6",
     "react": "^18.3.1",

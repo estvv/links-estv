@@ -38,7 +38,6 @@ function formatPortal(portal: any) {
     accentColor: portal.accentColor,
     links: portal.links,
     createdAt: portal.createdAt,
-    recoveryEmail: portal.recoveryEmail,
   }
 }
 

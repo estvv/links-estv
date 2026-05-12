@@ -12,7 +12,6 @@ const createPortalSchema = z.object({
   projectName: z.string().min(1).max(100),
   pin: z.string().regex(/^\d{4,8}$/, 'PIN must be 4-8 digits'),
   accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Invalid color format').optional(),
-  recoveryEmail: z.string().email('Invalid email').max(255).optional().or(z.literal('')),
 })
 
 function getClientIp(request: Request): string {
@@ -64,7 +63,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: { code: 'validation_error', message: messages } }, { status: 400 })
     }
 
-    const { projectName, pin, accentColor, recoveryEmail } = parsed.data
+    const { projectName, pin, accentColor } = parsed.data
 
     let slug = generateSlug()
     let attempts = 0
@@ -91,7 +90,6 @@ export async function POST(request: Request) {
         projectName: projectName.trim(),
         pinHash,
         accentColor: accentColor || '#374151',
-        recoveryEmail: recoveryEmail ? String(recoveryEmail).toLowerCase().trim() : null,
       },
     })
 

@@ -14,14 +14,12 @@ model Portal {
   adminToken    String   @map("admin_token")
   projectName   String   @map("project_name")
   pinHash       String?  @map("pin_hash")
-  recoveryEmail String?  @map("recovery_email")
   accentColor   String   @default("#374151") @map("accent_color")
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
   links PortalLink[]
 
-  @@index([recoveryEmail])
   @@map("portals")
 }
 
