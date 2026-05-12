@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { cookies } from 'next/headers'
+import { verifyHmacCookieValue } from '@/lib/crypto'
 
 const slugSchema = z.object({
   slug: z.string().regex(/^[a-zA-Z0-9_-]{3,20}$/, 'Invalid slug format'),
@@ -29,8 +30,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       const cookieStore = await cookies()
       const cookieValue = cookieStore.get(cookieName)?.value
 
-      if (!cookieValue) {
-        return NextResponse.json({ data: { requiresPin: true, portalId: portal.id } })
+      if (!cookieValue || !verifyHmacCookieValue(cookieValue)) {
+        return NextResponse.json({ data: { requiresPin: true } })
       }
     }
 

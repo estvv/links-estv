@@ -1,7 +1,7 @@
 export interface Portal {
   id: string
   slug: string
-  adminToken: string
+  adminToken?: string
   projectName: string
   pinHash?: boolean
   accentColor: string
@@ -28,34 +28,26 @@ export interface PublicPortal {
   links: PortalLink[]
 }
 
-const STORAGE_KEY = 'shareo_projects'
+const PROJECT_IDS_KEY = 'shareo_project_ids'
 
-export function getStoredProjects(): { id: string; adminToken: string }[] {
+export function getStoredProjectIds(): string[] {
   if (typeof window === 'undefined') return []
-  const stored = localStorage.getItem(STORAGE_KEY)
+  const stored = localStorage.getItem(PROJECT_IDS_KEY)
   return stored ? JSON.parse(stored) : []
 }
 
-export function saveProject(id: string, adminToken: string) {
-  const projects = getStoredProjects()
-  const existingIndex = projects.findIndex(p => p.id === id)
-  if (existingIndex >= 0) {
-    projects[existingIndex].adminToken = adminToken
-  } else {
-    projects.push({ id, adminToken })
+export function saveProjectId(id: string) {
+  const ids = getStoredProjectIds()
+  if (!ids.includes(id)) {
+    ids.push(id)
+    localStorage.setItem(PROJECT_IDS_KEY, JSON.stringify(ids))
   }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects))
 }
 
-export function removeProject(id: string) {
-  const projects = getStoredProjects()
-  const filtered = projects.filter(p => p.id !== id)
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered))
-}
-
-export function getAdminToken(id: string): string | null {
-  const projects = getStoredProjects()
-  return projects.find(p => p.id === id)?.adminToken || null
+export function removeProjectId(id: string) {
+  const ids = getStoredProjectIds()
+  const filtered = ids.filter(i => i !== id)
+  localStorage.setItem(PROJECT_IDS_KEY, JSON.stringify(filtered))
 }
 
 async function request<T>(
@@ -63,17 +55,12 @@ async function request<T>(
   options: {
     method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
     body?: unknown
-    adminToken?: string
   } = {}
 ): Promise<T> {
-  const { method = 'GET', body, adminToken } = options
+  const { method = 'GET', body } = options
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-  }
-
-  if (adminToken) {
-    headers['x-admin-token'] = adminToken
   }
 
   const res = await fetch(path, {
@@ -103,7 +90,7 @@ export const api = {
       method: 'POST',
       body: data,
     })
-    saveProject(result.id, result.adminToken)
+    saveProjectId(result.id)
     return {
       ...result,
       adminToken: result.adminToken,
@@ -111,9 +98,9 @@ export const api = {
   },
 
   async getProject(id: string): Promise<Portal | null> {
-    const adminToken = getAdminToken(id)
-    if (!adminToken) return null
-    return request<Portal>(`/api/portals/${id}`, { adminToken })
+    const ids = getStoredProjectIds()
+    if (!ids.includes(id)) return null
+    return request<Portal>(`/api/portals/${id}`)
   },
 
   async updateProject(id: string, data: {
@@ -121,65 +108,54 @@ export const api = {
     pin?: string
     accentColor?: string
   }): Promise<Portal> {
-    const adminToken = getAdminToken(id)
-    if (!adminToken) throw new Error('Admin token not found')
     return request<Portal>(`/api/portals/${id}`, {
       method: 'PATCH',
       body: data,
-      adminToken,
     })
   },
 
   async deleteProject(id: string): Promise<void> {
-    const adminToken = getAdminToken(id)
-    if (!adminToken) throw new Error('Admin token not found')
     await request(`/api/portals/${id}`, {
       method: 'DELETE',
-      adminToken,
     })
-    removeProject(id)
+    removeProjectId(id)
   },
 
   async regenerateSlug(id: string): Promise<string> {
-    const adminToken = getAdminToken(id)
-    if (!adminToken) throw new Error('Admin token not found')
     const result = await request<{ slug: string }>(`/api/portals/${id}/regenerate-slug`, {
       method: 'POST',
-      adminToken,
     })
     return result.slug
   },
 
+  async regenerateAdminToken(id: string): Promise<string> {
+    const result = await request<{ adminToken: string }>(`/api/portals/${id}/regenerate-admin`, {
+      method: 'POST',
+    })
+    return result.adminToken
+  },
+
   async addLink(portalId: string, data: { label: string; url: string }): Promise<PortalLink> {
-    const adminToken = getAdminToken(portalId)
-    if (!adminToken) throw new Error('Admin token not found')
     return request<PortalLink>(`/api/portals/${portalId}/links`, {
       method: 'POST',
       body: data,
-      adminToken,
     })
   },
 
   async updateLink(portalId: string, linkId: string, data: { label: string; url: string }): Promise<PortalLink> {
-    const adminToken = getAdminToken(portalId)
-    if (!adminToken) throw new Error('Admin token not found')
     return request<PortalLink>(`/api/portals/${portalId}/links/${linkId}`, {
       method: 'PATCH',
       body: data,
-      adminToken,
     })
   },
 
   async deleteLink(portalId: string, linkId: string): Promise<void> {
-    const adminToken = getAdminToken(portalId)
-    if (!adminToken) throw new Error('Admin token not found')
     await request(`/api/portals/${portalId}/links/${linkId}`, {
       method: 'DELETE',
-      adminToken,
     })
   },
 
-  async getPublicPortal(slug: string): Promise<PublicPortal | { requiresPin: true; portalId: string }> {
+  async getPublicPortal(slug: string): Promise<PublicPortal | { requiresPin: true }> {
     const res = await fetch(`/api/public/${slug}`, {
       credentials: 'include',
     })

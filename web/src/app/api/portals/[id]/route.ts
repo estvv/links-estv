@@ -2,12 +2,24 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcrypt'
+import { cookies } from 'next/headers'
 
 const idSchema = z.object({
   id: z.string().uuid('Invalid project ID'),
 })
 
-async function verifyAdmin(portalId: string, adminToken: string) {
+async function getAdminToken(portalId: string, request: Request): Promise<string | null> {
+  const headerToken = request.headers.get('x-admin-token')
+  if (headerToken) return headerToken
+
+  const cookieStore = await cookies()
+  return cookieStore.get(`admin_token_${portalId}`)?.value || null
+}
+
+async function verifyAdmin(portalId: string, request: Request) {
+  const adminToken = await getAdminToken(portalId, request)
+  if (!adminToken) return null
+
   const portal = await prisma.portal.findUnique({
     where: { id: portalId },
     include: { links: { orderBy: { position: 'asc' } } },
@@ -22,7 +34,6 @@ function formatPortal(portal: any) {
   return {
     id: portal.id,
     slug: portal.slug,
-    projectName: portal.projectName,
     pinHash: !!portal.pinHash,
     accentColor: portal.accentColor,
     links: portal.links,
@@ -39,12 +50,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       return NextResponse.json({ error: { code: 'validation_error', message: 'Invalid parameters' } }, { status: 400 })
     }
 
-    const adminToken = request.headers.get('x-admin-token')
-    if (!adminToken) {
-      return NextResponse.json({ error: { code: 'unauthorized', message: 'Admin token required' } }, { status: 401 })
-    }
-
-    const portal = await verifyAdmin(id, adminToken)
+    const portal = await verifyAdmin(id, request)
     if (!portal) {
       return NextResponse.json({ error: { code: 'not_found', message: 'Portal not found' } }, { status: 404 })
     }
@@ -58,7 +64,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
 const updatePortalSchema = z.object({
   projectName: z.string().min(1).max(100).optional(),
-  pin: z.string().length(4).regex(/^\d{4}$/, 'PIN must be 4 digits').optional(),
+  pin: z.string().regex(/^\d{4,8}$/, 'PIN must be 4-8 digits').optional(),
   accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Invalid color format').optional(),
 })
 
@@ -70,11 +76,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       return NextResponse.json({ error: { code: 'validation_error', message: 'Invalid parameters' } }, { status: 400 })
     }
 
-    const adminToken = request.headers.get('x-admin-token')
-    if (!adminToken) {
-      return NextResponse.json({ error: { code: 'unauthorized', message: 'Admin token required' } }, { status: 401 })
-    }
-
     const body = await request.json()
     const parsed = updatePortalSchema.safeParse(body)
     if (!parsed.success) {
@@ -82,13 +83,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       return NextResponse.json({ error: { code: 'validation_error', message: messages } }, { status: 400 })
     }
 
-    const portal = await prisma.portal.findUnique({ where: { id } })
+    const portal = await verifyAdmin(id, request)
     if (!portal) {
-      return NextResponse.json({ error: { code: 'not_found', message: 'Portal not found' } }, { status: 404 })
-    }
-
-    const isValid = await bcrypt.compare(adminToken, portal.adminToken)
-    if (!isValid) {
       return NextResponse.json({ error: { code: 'not_found', message: 'Portal not found' } }, { status: 404 })
     }
 
@@ -118,24 +114,17 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
       return NextResponse.json({ error: { code: 'validation_error', message: 'Invalid parameters' } }, { status: 400 })
     }
 
-    const adminToken = request.headers.get('x-admin-token')
-    if (!adminToken) {
-      return NextResponse.json({ error: { code: 'unauthorized', message: 'Admin token required' } }, { status: 401 })
-    }
-
-    const portal = await prisma.portal.findUnique({ where: { id } })
+    const portal = await verifyAdmin(id, request)
     if (!portal) {
-      return NextResponse.json({ error: { code: 'not_found', message: 'Portal not found' } }, { status: 404 })
-    }
-
-    const isValid = await bcrypt.compare(adminToken, portal.adminToken)
-    if (!isValid) {
       return NextResponse.json({ error: { code: 'not_found', message: 'Portal not found' } }, { status: 404 })
     }
 
     await prisma.portal.delete({ where: { id } })
 
-    return NextResponse.json({ data: { message: 'Portal deleted' } })
+    const response = NextResponse.json({ data: { message: 'Portal deleted' } })
+    response.cookies.set(`admin_token_${id}`, '', { maxAge: 0, path: '/' })
+
+    return response
   } catch (err) {
     console.error('Error deleting portal:', err)
     return NextResponse.json({ error: { code: 'internal_error', message: 'An unexpected error occurred' } }, { status: 500 })

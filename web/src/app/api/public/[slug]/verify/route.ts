@@ -2,18 +2,18 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcrypt'
+import { generateHmacCookieValue } from '@/lib/crypto'
 
-const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 // 7 days in seconds
+const COOKIE_MAX_AGE = 7 * 24 * 60 * 60
 
 const slugSchema = z.object({
   slug: z.string().regex(/^[a-zA-Z0-9_-]{3,20}$/, 'Invalid slug format'),
 })
 
 const pinSchema = z.object({
-  pin: z.string().length(4).regex(/^\d{4}$/, 'PIN must be 4 digits'),
+  pin: z.string().regex(/^\d{4,8}$/, 'PIN must be 4-8 digits'),
 })
 
-// In-memory rate limiting for PIN attempts (resets on serverless cold start)
 const failedAttempts = new Map<string, { count: number; lastAttempt: number }>()
 const MAX_PIN_ATTEMPTS = 5
 const PIN_LOCKOUT_MS = 15 * 60 * 1000
@@ -50,6 +50,16 @@ function clearFailedAttempts(ip: string, slug: string): void {
   failedAttempts.delete(key)
 }
 
+function getClientIp(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for')
+  if (forwarded) {
+    const ips = forwarded.split(',').map(ip => ip.trim()).filter(Boolean)
+    const lastTrusted = ips.length > 1 ? ips[ips.length - 1] : ips[0]
+    if (lastTrusted) return lastTrusted
+  }
+  return request.headers.get('x-real-ip') || 'unknown'
+}
+
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params
@@ -61,10 +71,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const body = await request.json()
     const parsed = pinSchema.safeParse(body)
     if (!parsed.success) {
-      return NextResponse.json({ data: { valid: false, error: 'PIN must be exactly 4 digits' } })
+      return NextResponse.json({ data: { valid: false, error: 'PIN must be 4-8 digits' } })
     }
 
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown'
+    const ip = getClientIp(request)
 
     if (isLockedOut(ip, slug)) {
       return NextResponse.json({ data: { valid: false, error: 'Too many failed attempts. Please try again in 15 minutes.' } })
@@ -89,12 +99,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 
       const response = NextResponse.json({ data: { valid: true } })
       const cookieName = `portal_access_${slug}`
-      response.cookies.set(cookieName, 'verified', {
+      const cookieValue = generateHmacCookieValue(slug)
+      response.cookies.set(cookieName, cookieValue, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
         maxAge: COOKIE_MAX_AGE,
-        path: '/',
+        path: `/p/${slug}`,
       })
 
       return response

@@ -2,19 +2,44 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcrypt'
+import { cookies } from 'next/headers'
 
 const MAX_LINKS_PER_PROJECT = 50
 
 const idSchema = z.object({
   id: z.string().uuid('Invalid project ID'),
-  linkId: z.string().uuid('Invalid link ID').optional(),
 })
 
 const linkCreateSchema = z.object({
   label: z.string().min(1).max(100),
-  url: z.string().url('Invalid URL').max(2000),
+  url: z.string().url('Invalid URL').max(2000).refine(
+    (url) => url.startsWith('http://') || url.startsWith('https://'),
+    { message: 'Only HTTP(S) URLs are allowed' }
+  ),
   icon: z.string().max(50).optional(),
 })
+
+async function getAdminToken(portalId: string, request: Request): Promise<string | null> {
+  const headerToken = request.headers.get('x-admin-token')
+  if (headerToken) return headerToken
+
+  const cookieStore = await cookies()
+  return cookieStore.get(`admin_token_${portalId}`)?.value || null
+}
+
+async function verifyAdmin(portalId: string, request: Request) {
+  const adminToken = await getAdminToken(portalId, request)
+  if (!adminToken) return null
+
+  const portal = await prisma.portal.findUnique({
+    where: { id: portalId },
+    include: { links: true },
+  })
+  if (!portal) return null
+  const isValid = await bcrypt.compare(adminToken, portal.adminToken)
+  if (!isValid) return null
+  return portal
+}
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -24,9 +49,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: { code: 'validation_error', message: 'Invalid parameters' } }, { status: 400 })
     }
 
-    const adminToken = request.headers.get('x-admin-token')
-    if (!adminToken) {
-      return NextResponse.json({ error: { code: 'unauthorized', message: 'Admin token required' } }, { status: 401 })
+    const portal = await verifyAdmin(portalId, request)
+    if (!portal) {
+      return NextResponse.json({ error: { code: 'not_found', message: 'Portal not found' } }, { status: 404 })
     }
 
     const body = await request.json()
@@ -34,20 +59,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!parsed.success) {
       const messages = parsed.error.errors.map(e => e.message).join('; ')
       return NextResponse.json({ error: { code: 'validation_error', message: messages } }, { status: 400 })
-    }
-
-    const portal = await prisma.portal.findUnique({
-      where: { id: portalId },
-      include: { links: true },
-    })
-
-    if (!portal) {
-      return NextResponse.json({ error: { code: 'not_found', message: 'Portal not found' } }, { status: 404 })
-    }
-
-    const isValid = await bcrypt.compare(adminToken, portal.adminToken)
-    if (!isValid) {
-      return NextResponse.json({ error: { code: 'forbidden', message: 'Invalid token' } }, { status: 403 })
     }
 
     if (portal.links.length >= MAX_LINKS_PER_PROJECT) {

@@ -3,10 +3,19 @@ import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcrypt'
 import crypto from 'crypto'
+import { cookies } from 'next/headers'
 
 const idSchema = z.object({
   id: z.string().uuid('Invalid project ID'),
 })
+
+async function getAdminToken(portalId: string, request: Request): Promise<string | null> {
+  const headerToken = request.headers.get('x-admin-token')
+  if (headerToken) return headerToken
+
+  const cookieStore = await cookies()
+  return cookieStore.get(`admin_token_${portalId}`)?.value || null
+}
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -16,9 +25,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: { code: 'validation_error', message: 'Invalid parameters' } }, { status: 400 })
     }
 
-    const adminToken = request.headers.get('x-admin-token')
+    const adminToken = await getAdminToken(id, request)
     if (!adminToken) {
-      return NextResponse.json({ error: { code: 'unauthorized', message: 'Admin token required' } }, { status: 401 })
+      return NextResponse.json({ error: { code: 'not_found', message: 'Portal not found' } }, { status: 404 })
     }
 
     const portal = await prisma.portal.findUnique({ where: { id } })
@@ -39,7 +48,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       data: { adminToken: adminTokenHash },
     })
 
-    return NextResponse.json({ data: { adminToken: newAdminToken } })
+    const response = NextResponse.json({ data: { adminToken: newAdminToken } })
+    response.cookies.set(`admin_token_${id}`, newAdminToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+      maxAge: 365 * 24 * 60 * 60,
+      path: '/',
+    })
+
+    return response
   } catch (err) {
     console.error('Error regenerating admin token:', err)
     return NextResponse.json({ error: { code: 'internal_error', message: 'An unexpected error occurred' } }, { status: 500 })

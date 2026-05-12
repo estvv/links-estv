@@ -21,7 +21,6 @@ model Portal {
 
   links PortalLink[]
 
-  @@index([adminToken])
   @@index([recoveryEmail])
   @@map("portals")
 }

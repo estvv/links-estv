@@ -122,7 +122,7 @@ function getBrandFromUrl(url: string): { slug: string; color: string } | null {
     const hostname = new URL(url).hostname.replace('www.', '').toLowerCase()
 
     for (const [domain, brand] of Object.entries(brands)) {
-      if (hostname.includes(domain)) {
+      if (hostname === domain || hostname.endsWith('.' + domain)) {
         return brand
       }
     }

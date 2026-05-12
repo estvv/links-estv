@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { api, getStoredProjects, Portal } from '@/lib/api'
+import { api, getStoredProjectIds, Portal } from '@/lib/api'
 import { Button, Navbar } from '@/components'
 import { Plus, ExternalLink, Trash2, Copy, Folder } from 'lucide-react'
 import { getPortalUrl, copyToClipboard, formatDate } from '@/lib/utils'
@@ -14,7 +14,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchProjects = async () => {
-      const stored = getStoredProjects()
+      const stored = getStoredProjectIds()
       
       if (stored.length === 0) {
         setProjects([])
@@ -24,7 +24,7 @@ export default function DashboardPage() {
 
       try {
         const results = await Promise.all(
-          stored.map(p => api.getProject(p.id).catch(() => null))
+          stored.map(id => api.getProject(id).catch(() => null))
         )
         setProjects(results.filter((p): p is Portal => p !== null))
       } catch (err) {

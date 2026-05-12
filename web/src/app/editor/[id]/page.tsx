@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useEffect, use, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { api, Portal, PortalLink, saveProject, getAdminToken } from '@/lib/api'
+import { api, Portal, PortalLink, getStoredProjectIds } from '@/lib/api'
 import { getPortalUrl, copyToClipboard } from '@/lib/utils'
 import { Modal, Button, Input, Navbar } from '@/components'
 import { ColorPicker } from '@/components/ColorPicker'
@@ -15,7 +15,6 @@ const DEFAULT_COLOR = '#64748b'
 
 function EditorContent({ id }: { id: string }) {
   const router = useRouter()
-  const searchParams = useSearchParams()
 
   const [project, setProject] = useState<Portal | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -45,16 +44,8 @@ function EditorContent({ id }: { id: string }) {
 
   useEffect(() => {
     const fetchProject = async () => {
-      // Check for token in URL params (for shareable admin links)
-      const tokenParam = searchParams.get('token')
-      if (tokenParam) {
-        saveProject(id, tokenParam)
-        // Clean up URL
-        window.history.replaceState({}, '', `/editor/${id}`)
-      }
-
-      const adminToken = getAdminToken(id)
-      if (!adminToken) {
+      const ids = getStoredProjectIds()
+      if (!ids.includes(id)) {
         setNotFound(true)
         setIsLoading(false)
         return
@@ -80,7 +71,7 @@ function EditorContent({ id }: { id: string }) {
     }
 
     fetchProject()
-  }, [id, searchParams])
+  }, [id])
 
   const handleCopyLink = async () => {
     if (!project) return
@@ -112,7 +103,7 @@ function EditorContent({ id }: { id: string }) {
     try {
       const data = await api.updateProject(id, {
         projectName,
-        pin: pin && /^\d{4}$/.test(pin) ? pin : undefined,
+        pin: pin && /^\d{4,8}$/.test(pin) ? pin : undefined,
         accentColor,
       })
       setProject(data)
@@ -393,8 +384,8 @@ function EditorContent({ id }: { id: string }) {
                 type="password"
                 maxLength={4}
                 value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                placeholder="Enter new 4-digit PIN"
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                placeholder="Enter new PIN (4-8 digits)"
               />
             </div>
 

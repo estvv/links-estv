@@ -8,7 +8,7 @@ const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'Shareo - Client Portal for Freelancers',
-  description: 'A minimalist client portal for freelancers and small agencies. Share project progress and resource links with zero friction.',
+  description: '',
   icons: {
     icon: '/favicon.svg',
   },

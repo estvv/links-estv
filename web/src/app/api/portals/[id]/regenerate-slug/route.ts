@@ -3,10 +3,19 @@ import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { generateSlug } from '@/lib/slug-generator'
 import bcrypt from 'bcrypt'
+import { cookies } from 'next/headers'
 
 const idSchema = z.object({
   id: z.string().uuid('Invalid project ID'),
 })
+
+async function getAdminToken(portalId: string, request: Request): Promise<string | null> {
+  const headerToken = request.headers.get('x-admin-token')
+  if (headerToken) return headerToken
+
+  const cookieStore = await cookies()
+  return cookieStore.get(`admin_token_${portalId}`)?.value || null
+}
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -16,9 +25,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: { code: 'validation_error', message: 'Invalid parameters' } }, { status: 400 })
     }
 
-    const adminToken = request.headers.get('x-admin-token')
+    const adminToken = await getAdminToken(id, request)
     if (!adminToken) {
-      return NextResponse.json({ error: { code: 'unauthorized', message: 'Admin token required' } }, { status: 401 })
+      return NextResponse.json({ error: { code: 'not_found', message: 'Portal not found' } }, { status: 404 })
     }
 
     const portal = await prisma.portal.findUnique({ where: { id } })

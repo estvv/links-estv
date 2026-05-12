@@ -8,58 +8,32 @@ export default function PinVerifyPage({ params }: { params: Promise<{ slug: stri
   const { slug } = use(params)
   const router = useRouter()
 
-  const [pin, setPin] = useState(['', '', '', ''])
+  const [pin, setPin] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-
-  const handleChange = (index: number, value: string) => {
-    if (value.length > 1) {
-      value = value[0]
-    }
-    if (!/^\d*$/.test(value)) return
-
-    const newPin = [...pin]
-    newPin[index] = value
-    setPin(newPin)
-
-    if (value && index < 3) {
-      const nextInput = document.getElementById(`pin-${index + 1}`)
-      nextInput?.focus()
-    }
-  }
-
-  const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
-    if (e.key === 'Backspace' && !pin[index] && index > 0) {
-      const prevInput = document.getElementById(`pin-${index - 1}`)
-      prevInput?.focus()
-    }
-  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setIsLoading(true)
 
-    const pinCode = pin.join('')
-    if (pinCode.length !== 4) {
-      setError('Please enter a 4-digit PIN')
+    if (pin.length < 4 || pin.length > 8) {
+      setError('PIN must be 4-8 digits')
       setIsLoading(false)
       return
     }
 
     try {
-      const result = await api.verifyPin(slug, pinCode)
+      const result = await api.verifyPin(slug, pin)
       if (result.valid) {
         router.push(`/p/${slug}`)
       } else {
         setError(result.error || 'Invalid PIN')
-        setPin(['', '', '', ''])
-        document.getElementById('pin-0')?.focus()
+        setPin('')
       }
-    } catch (err) {
+    } catch {
       setError('Invalid PIN. Please try again.')
-      setPin(['', '', '', ''])
-      document.getElementById('pin-0')?.focus()
+      setPin('')
     } finally {
       setIsLoading(false)
     }
@@ -73,7 +47,7 @@ export default function PinVerifyPage({ params }: { params: Promise<{ slug: stri
               Enter PIN
             </h2>
             <p className="text-gray-600 text-center text-sm mb-6">
-              This project is protected. Enter the 4-digit PIN to access it.
+              This project is protected. Enter the PIN to access it.
             </p>
 
             {error && (
@@ -83,28 +57,22 @@ export default function PinVerifyPage({ params }: { params: Promise<{ slug: stri
             )}
 
             <form onSubmit={handleSubmit}>
-              <div className="flex justify-center gap-2 mb-6">
-                {pin.map((digit, index) => (
-                  <input
-                    key={index}
-                    id={`pin-${index}`}
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={1}
-                    value={digit}
-                    onChange={(e) => handleChange(index, e.target.value)}
-                    onKeyDown={(e) => handleKeyDown(index, e)}
-                    className="w-12 h-12 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white text-gray-900"
-                    disabled={isLoading}
-                    autoFocus={index === 0}
-                  />
-                ))}
-              </div>
+              <input
+                type="password"
+                inputMode="numeric"
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                className="w-full text-center text-2xl font-bold tracking-[0.5em] border border-gray-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white text-gray-900"
+                placeholder="····"
+                maxLength={8}
+                disabled={isLoading}
+                autoFocus
+              />
 
               <button
                 type="submit"
-                disabled={isLoading || pin.some(d => !d)}
-                className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium py-2.5 px-4 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                disabled={isLoading || pin.length < 4}
+                className="w-full mt-4 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium py-2.5 px-4 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
               >
                 {isLoading ? 'Verifying...' : 'Access Project'}
               </button>

@@ -21,8 +21,8 @@ export default function NewProjectPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    if (!pin || pin.length !== 4) {
-      setError('PIN must be exactly 4 digits')
+    if (!pin || pin.length < 4 || pin.length > 8) {
+      setError('PIN must be 4-8 digits')
       return
     }
     
@@ -76,10 +76,10 @@ export default function NewProjectPage() {
 
               <Input
                 type="password"
-                label="PIN (4 digits)"
+                label="PIN (4-8 digits)"
                 placeholder="e.g., 1234"
                 value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
                 maxLength={4}
                 required
               />
@@ -118,7 +118,7 @@ export default function NewProjectPage() {
                   type="submit"
                   variant="primary"
                   className="flex-1"
-                  disabled={isLoading || !projectName || !pin || pin.length !== 4}
+                  disabled={isLoading || !projectName || !pin || pin.length < 4}
                 >
                   {isLoading ? 'Creating...' : 'Create Project'}
                 </Button>
