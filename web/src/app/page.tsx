@@ -1,6 +1,6 @@
 import { Navbar } from '@/components'
 import { AnimatedText } from '@/components/AnimatedText'
-import { Analytics } from "@vercel/analytics/next"
+
 
 export default function HomePage() {
   return (
