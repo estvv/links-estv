@@ -12,9 +12,9 @@ async function main() {
   const pin1Hash = await bcrypt.hash('1234', 10)
   const portal1 = await prisma.portal.create({
     data: {
-      slug: 'demo',
-      adminToken: 'admin-demo-token-001',
-      projectName: 'Demo Project',
+      slug: 'fixture',
+      adminToken: 'admin-fixture-token-001',
+      projectName: 'Fixture Project',
       pinHash: pin1Hash,
       accentColor: '#6366f1',
       links: {
@@ -63,14 +63,14 @@ async function main() {
     },
   })
 
-  console.log(`Created demo portal: /p/${portal1.slug}`)
+  console.log(`Created fixture portal: /p/${portal1.slug}`)
 
   const pin2Hash = await bcrypt.hash('5678', 10)
   const portal2 = await prisma.portal.create({
     data: {
-      slug: 'fixture',
-      adminToken: 'admin-fixture-token-002',
-      projectName: 'Fixture Project',
+      slug: 'demo',
+      adminToken: 'admin-demo-token-002',
+      projectName: 'Demo Project',
       pinHash: pin2Hash,
       accentColor: '#f97316',
       links: {
@@ -83,7 +83,7 @@ async function main() {
     },
   })
 
-  console.log(`Created fixture portal: /p/${portal2.slug}`)
+  console.log(`Created demo portal: /p/${portal2.slug}`)
   console.log('Done seeding.')
 }
 
