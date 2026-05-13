@@ -42,7 +42,7 @@ export default function PinVerifyPage({ params }: { params: Promise<{ slug: stri
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="max-w-sm w-full">
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8">
             <h2 className="text-xl font-semibold text-gray-900 text-center mb-2">
               Enter PIN
             </h2>

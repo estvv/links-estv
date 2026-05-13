@@ -53,7 +53,7 @@ export default function NewProjectPage() {
         } />
 
         <div className="max-w-md mx-auto">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8">
             <h1 className="text-2xl font-bold text-gray-900 mb-2">Create Project</h1>
             <p className="text-gray-500 mb-8">Share links with your clients</p>
 

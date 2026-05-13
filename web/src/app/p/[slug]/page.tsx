@@ -75,7 +75,7 @@ export default function PublicProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div style={themeStyle}>
-      <div className="min-h-screen py-12 px-4 bg-gray-50">
+      <div className="min-h-screen py-6 sm:py-12 px-4 bg-gray-50">
       <div className="max-w-lg mx-auto">
         <div className="text-center mb-10">
           <h1 className="text-2xl font-bold text-gray-900">
@@ -91,20 +91,20 @@ export default function PublicProjectPage({ params }: { params: Promise<{ slug: 
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-4 bg-white rounded-2xl shadow-sm border border-gray-200 p-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                className="group flex items-center gap-3 sm:gap-4 bg-white rounded-2xl shadow-sm border border-gray-200 p-3 sm:p-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
               >
-                <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                  <LinkLogo url={link.url} className="w-6 h-6" accentColor={project.accentColor || DEFAULT_COLOR} />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                   <LinkLogo url={link.url} className="w-5 h-5 sm:w-6 sm:h-6" accentColor={project.accentColor || DEFAULT_COLOR} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-900 truncate text-lg">
+                  <p className="font-semibold text-gray-900 truncate text-base sm:text-lg">
                     {link.label}
                   </p>
                   <p className="text-sm text-gray-500 truncate">
                     {link.url}
                   </p>
                 </div>
-                <ExternalLink className="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-colors flex-shrink-0" />
+                <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 group-hover:text-gray-600 transition-colors flex-shrink-0" />
               </a>
             ))}
           </div>

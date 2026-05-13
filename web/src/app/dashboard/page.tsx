@@ -89,7 +89,7 @@ export default function DashboardPage() {
         )}
 
         {projects.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-12 text-center">
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 sm:p-12 text-center">
             <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-brand-100 flex items-center justify-center">
               <Folder className="w-10 h-10 text-brand-600" />
             </div>
@@ -139,14 +139,14 @@ export default function DashboardPage() {
                       </code>
                       <button
                         onClick={() => handleCopyLink(project.slug)}
-                        className="p-1.5 text-gray-400 hover:text-brand-600 transition-colors"
+                        className="p-2 text-gray-400 hover:text-brand-600 transition-colors rounded-lg hover:bg-gray-100"
                         title="Copy link"
                       >
                         <Copy className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleOpenPreview(project.slug)}
-                        className="p-1.5 text-gray-400 hover:text-brand-600 transition-colors"
+                        className="p-2 text-gray-400 hover:text-brand-600 transition-colors rounded-lg hover:bg-gray-100"
                         title="Open preview"
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -159,7 +159,7 @@ export default function DashboardPage() {
                       </span>
                       <button
                         onClick={() => handleDeleteProject(project.id)}
-                        className="p-1.5 text-gray-400 hover:text-red-600 transition-colors"
+                        className="p-2 text-gray-400 hover:text-red-600 transition-colors rounded-lg hover:bg-gray-100"
                         title="Delete project"
                       >
                         <Trash2 className="w-4 h-4" />

@@ -216,14 +216,14 @@ function EditorContent({ id }: { id: string }) {
       <div className="min-h-screen bg-gray-50 py-4 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
         <Navbar title="Editor" action={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowSettings(true)}>
-              <Palette className="w-4 h-4 mr-1.5" />
-              Settings
+              <Palette className="w-4 h-4 sm:mr-1.5" />
+              <span className="hidden sm:inline">Settings</span>
             </Button>
             <Button variant="secondary" size="sm" onClick={handleOpenPreview}>
-              <ExternalLink className="w-4 h-4 mr-1.5" />
-              Preview
+              <ExternalLink className="w-4 h-4 sm:mr-1.5" />
+              <span className="hidden sm:inline">Preview</span>
             </Button>
           </div>
         } />
@@ -260,7 +260,7 @@ function EditorContent({ id }: { id: string }) {
         </div>
 
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-8">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+          <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-200">
             <h2 className="font-semibold text-gray-900">Links</h2>
             <Button variant="primary" size="sm" onClick={openAddLinkModal}>
               <Plus className="w-4 h-4 mr-1.5" />
@@ -278,10 +278,10 @@ function EditorContent({ id }: { id: string }) {
               {links.map((link) => (
                 <div
                   key={link.id}
-                  className="flex items-center gap-4 px-6 py-4 hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 hover:bg-gray-50 transition-colors"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
-                    <LinkLogo url={link.url} className="w-5 h-5" accentColor={accentColor} />
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                     <LinkLogo url={link.url} className="w-5 h-5 sm:w-6 sm:h-6" accentColor={accentColor} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-gray-900 truncate">{link.label}</p>
@@ -289,14 +289,14 @@ function EditorContent({ id }: { id: string }) {
                   </div>
                   <button
                     onClick={() => openEditLinkModal(link)}
-                    className="p-2 text-gray-400 hover:text-brand-600 transition-colors"
+                    className="p-2.5 text-gray-400 hover:text-brand-600 transition-colors rounded-lg hover:bg-gray-100"
                     title="Edit link"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setShowDeleteLink(link.id)}
-                    className="p-2 text-gray-400 hover:text-red-600 transition-colors"
+                    className="p-2.5 text-gray-400 hover:text-red-600 transition-colors rounded-lg hover:bg-gray-100"
                     title="Delete link"
                   >
                     <Trash2 className="w-4 h-4" />

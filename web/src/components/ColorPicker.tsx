@@ -17,7 +17,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
         <button
           type="button"
           onClick={() => nativeRef.current?.click()}
-          className="w-16 h-16 rounded-2xl border-2 border-gray-200 overflow-hidden hover:border-gray-300 transition-colors shadow-sm"
+          className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-gray-200 overflow-hidden hover:border-gray-300 transition-colors shadow-sm"
         >
           <div className="w-full h-full" style={{ backgroundColor: value }} />
         </button>
@@ -31,15 +31,15 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
         />
       </div>
 
-      <div className="grid grid-cols-10 gap-1.5">
+      <div className="grid grid-cols-5 sm:grid-cols-10 gap-2 sm:gap-1.5">
         {PRESET_COLORS.map((color) => (
           <button
             key={color.hex}
             type="button"
             onClick={() => onChange(color.hex)}
-            className={`aspect-square rounded-md border transition-transform hover:scale-110 ${
+            className={`aspect-square rounded-lg sm:rounded-md border-2 transition-transform hover:scale-110 min-h-[36px] sm:min-h-0 ${
               value === color.hex
-                ? 'border-gray-900 scale-110'
+                ? 'border-gray-900 scale-110 ring-2 ring-gray-900/20'
                 : 'border-transparent'
             }`}
             style={{ backgroundColor: color.hex }}
