@@ -56,9 +56,6 @@ export default function NewProjectPage() {
       <div className="px-6 pb-8">
         <div className="max-w-md mx-auto">
           <div className="bg-white rounded-lg border border-neutral-200 p-6 sm:p-8">
-            <h1 className="text-xl font-bold text-black mb-1">Create Project</h1>
-            <p className="text-neutral-400 text-sm mb-6">Share links with your clients</p>
-
             {error && (
               <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
                 <p className="text-sm text-red-600">{error}</p>
@@ -68,7 +65,6 @@ export default function NewProjectPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <Input
                 label="Project Name"
-                placeholder="e.g., Client Onboarding"
                 value={projectName}
                 onChange={(e) => setProjectName(e.target.value)}
                 required
@@ -77,20 +73,13 @@ export default function NewProjectPage() {
               <Input
                 type="password"
                 label="PIN (4-8 digits)"
-                placeholder="e.g., 1234"
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
                 maxLength={4}
                 required
               />
-              <p className="text-xs text-neutral-400 -mt-2">
-                Clients will need this PIN to access the project
-              </p>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-black">
-                  Accent Color
-                </label>
                 <ColorPicker value={accentColor} onChange={setAccentColor} />
               </div>
 

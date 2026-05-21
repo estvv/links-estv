@@ -31,7 +31,7 @@ export function middleware(request: NextRequest) {
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https://api.iconify.design",
       "font-src 'self'",
-      "connect-src 'self'",
+      "connect-src 'self' https://analytics.estv.fr",
       "frame-ancestors 'none'",
     ].join('; ')
   )

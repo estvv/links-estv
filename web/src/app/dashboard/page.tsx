@@ -93,9 +93,6 @@ export default function DashboardPage() {
               <div className="w-16 h-16 mx-auto mb-6 rounded-lg bg-neutral-50 flex items-center justify-center">
                 <Folder className="w-8 h-8 text-neutral-400" />
               </div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-black mb-3">
-                No projects yet
-              </h2>
               <Link href="/new">
                 <Button size="md">
                   <Plus className="w-4 h-4 mr-2" />
