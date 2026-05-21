@@ -34,6 +34,7 @@ function formatPortal(portal: any) {
   return {
     id: portal.id,
     slug: portal.slug,
+    projectName: portal.projectName,
     pinHash: !!portal.pinHash,
     accentColor: portal.accentColor,
     links: portal.links,

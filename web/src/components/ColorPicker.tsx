@@ -13,15 +13,18 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
 
   return (
     <div className="space-y-4">
+      <label className="block text-sm font-medium text-black">
+        Accent Color
+      </label>
       <div className="flex flex-col items-center gap-2">
         <button
           type="button"
           onClick={() => nativeRef.current?.click()}
-          className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-gray-200 overflow-hidden hover:border-gray-300 transition-colors shadow-sm"
+          className="w-16 h-16 rounded-lg border-2 border-neutral-200 overflow-hidden hover:border-neutral-300 transition-colors"
         >
           <div className="w-full h-full" style={{ backgroundColor: value }} />
         </button>
-        <span className="font-mono text-xs text-gray-500">{value}</span>
+        <span className="font-mono text-xs text-neutral-400">{value}</span>
         <input
           ref={nativeRef}
           type="color"
@@ -37,9 +40,9 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
             key={color.hex}
             type="button"
             onClick={() => onChange(color.hex)}
-            className={`aspect-square rounded-lg sm:rounded-md border-2 transition-transform hover:scale-110 min-h-[36px] sm:min-h-0 ${
+            className={`aspect-square rounded-lg sm:rounded-md border-2 transition-transform hover:scale-110 min-h-[32px] sm:min-h-0 ${
               value === color.hex
-                ? 'border-gray-900 scale-110 ring-2 ring-gray-900/20'
+                ? 'border-neutral-900 scale-110 ring-2 ring-neutral-900/20'
                 : 'border-transparent'
             }`}
             style={{ backgroundColor: color.hex }}

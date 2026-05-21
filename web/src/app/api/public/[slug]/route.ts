@@ -31,7 +31,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       const cookieValue = cookieStore.get(cookieName)?.value
 
       if (!cookieValue || !verifyHmacCookieValue(cookieValue)) {
-        return NextResponse.json({ data: { requiresPin: true } })
+        return NextResponse.json({ 
+          data: { 
+            requiresPin: true,
+            accentColor: portal.accentColor,
+          } 
+        })
       }
     }
 

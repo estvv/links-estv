@@ -5,23 +5,14 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --color-primary-50: #f7f7f8;
-  --color-primary-100: #eeeff2;
-  --color-primary-200: #e2e5e9;
-  --color-primary-300: #c9d0d9;
-  --color-primary-400: #79899f;
-  --color-primary-500: #6d7e96;
-  --color-primary-600: #64748b;
-  --color-primary-700: #566985;
-  --color-primary-800: #495e7d;
-  --color-primary-900: #3d5475;
-  --color-primary-950: #324a6b;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 @layer utilities {

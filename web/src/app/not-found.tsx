@@ -2,17 +2,17 @@ import Link from 'next/link'
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <div className="min-h-screen flex items-center justify-center px-6">
       <div className="text-center">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">
+        <h1 className="text-2xl font-bold text-black mb-4">
           404
         </h1>
-        <p className="text-gray-600 mb-8">
+        <p className="text-neutral-500 text-sm mb-6">
           This page doesn&apos;t exist.
         </p>
         <Link
           href="/"
-          className="bg-brand-600 hover:bg-brand-700 text-white font-medium py-2 px-4 rounded-xl transition-colors"
+          className="inline-flex items-center justify-center font-medium rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50 hover:border-neutral-300 transition-colors py-2 px-4 text-sm"
         >
           Go home
         </Link>

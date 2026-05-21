@@ -27,7 +27,19 @@ export interface PublicPortal {
   links: PortalLink[]
 }
 
+export interface PublicPortalRequiresPin {
+  requiresPin: true
+  accentColor: string
+}
+
 const PROJECT_IDS_KEY = 'shareo_project_ids'
+
+function normalizeUrl(url: string): string {
+  const trimmed = url.trim()
+  if (!trimmed) return trimmed
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  return `https://${trimmed}`
+}
 
 export function getStoredProjectIds(): string[] {
   if (typeof window === 'undefined') return []
@@ -126,6 +138,14 @@ export const api = {
     return result.slug
   },
 
+  async updateSlug(id: string, slug: string): Promise<string> {
+    const result = await request<{ slug: string }>(`/api/portals/${id}/update-slug`, {
+      method: 'POST',
+      body: { slug },
+    })
+    return result.slug
+  },
+
   async regenerateAdminToken(id: string): Promise<string> {
     const result = await request<{ adminToken: string }>(`/api/portals/${id}/regenerate-admin`, {
       method: 'POST',
@@ -136,14 +156,14 @@ export const api = {
   async addLink(portalId: string, data: { label: string; url: string }): Promise<PortalLink> {
     return request<PortalLink>(`/api/portals/${portalId}/links`, {
       method: 'POST',
-      body: data,
+      body: { ...data, url: normalizeUrl(data.url) },
     })
   },
 
   async updateLink(portalId: string, linkId: string, data: { label: string; url: string }): Promise<PortalLink> {
     return request<PortalLink>(`/api/portals/${portalId}/links/${linkId}`, {
       method: 'PATCH',
-      body: data,
+      body: { ...data, url: normalizeUrl(data.url) },
     })
   },
 

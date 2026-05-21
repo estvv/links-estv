@@ -42,28 +42,30 @@ export default function NewProjectPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-4 px-4 sm:px-6">
-      <div className="max-w-5xl mx-auto">
+    <>
+      <div className="py-8 px-6">
         <Navbar title="New Project" action={
           <Link href="/dashboard">
-            <Button variant="secondary" size="sm">
+            <Button size="sm">
               Dashboard
             </Button>
           </Link>
         } />
+      </div>
 
+      <div className="px-6 pb-8">
         <div className="max-w-md mx-auto">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">Create Project</h1>
-            <p className="text-gray-500 mb-8">Share links with your clients</p>
+          <div className="bg-white rounded-lg border border-neutral-200 p-6 sm:p-8">
+            <h1 className="text-xl font-bold text-black mb-1">Create Project</h1>
+            <p className="text-neutral-400 text-sm mb-6">Share links with your clients</p>
 
             {error && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl">
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
                 <p className="text-sm text-red-600">{error}</p>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <Input
                 label="Project Name"
                 placeholder="e.g., Client Onboarding"
@@ -81,12 +83,12 @@ export default function NewProjectPage() {
                 maxLength={4}
                 required
               />
-              <p className="text-xs text-gray-500 -mt-3">
+              <p className="text-xs text-neutral-400 -mt-2">
                 Clients will need this PIN to access the project
               </p>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-black">
                   Accent Color
                 </label>
                 <ColorPicker value={accentColor} onChange={setAccentColor} />
@@ -95,7 +97,7 @@ export default function NewProjectPage() {
               <div className="flex gap-3 pt-2">
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="ghost"
                   className="flex-1"
                   onClick={() => router.push('/dashboard')}
                 >
@@ -103,7 +105,6 @@ export default function NewProjectPage() {
                 </Button>
                 <Button
                   type="submit"
-                  variant="primary"
                   className="flex-1"
                   disabled={isLoading || !projectName || !pin || pin.length < 4}
                 >
@@ -114,6 +115,6 @@ export default function NewProjectPage() {
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
