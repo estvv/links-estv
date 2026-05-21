@@ -19,7 +19,9 @@ export default function PinVerifyPage({ params }: { params: Promise<{ slug: stri
       try {
         const data = await api.getPublicPortal(slug)
         console.log('Portal data:', data)
-        setAccentColor(data.accentColor)
+        if ('accentColor' in data) {
+          setAccentColor(data.accentColor)
+        }
       } catch (err) {
         console.error('Error fetching portal:', err)
       }
