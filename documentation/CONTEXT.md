@@ -27,10 +27,10 @@ A strictly minimal "router of links" that refuses feature creep:
 
 | | Host (Freelancer) | Client |
 |---|---|---|
-| **Account** | Yes — Supabase Auth (email + password) | No — never creates an account |
-| **Access** | Dashboard at `/dashboard` | Shareable link at `/p/{slug}` only |
+| **Account** | No — admin token per portal (stored as httpOnly cookie) | No — never creates an account |
+| **Access** | Dashboard at `/dashboard` (portal IDs tracked in localStorage) | Shareable link at `/p/{slug}` only |
 | **Abilities** | Create, edit, manage portals | View portal, click links |
-| **Auth method** | JWT via Supabase Auth | The URL itself (random unguessable slug) |
+| **Auth method** | Secret admin token (32-byte random, bcrypt-hashed in DB) | The URL itself (random unguessable slug) |
 | **Extra security** | Can add optional 4-digit PIN | Enters PIN only if host set one |
 
 ## 4. How Client Access Works

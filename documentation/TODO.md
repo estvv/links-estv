@@ -2,31 +2,26 @@
 
 ## Phase 1 - Foundation (MVP)
 
-- [x] Set up monorepo structure (`/web`, `/api`, `/docs`)
-- [x] Initialize `/api`: Express + TypeScript + Prisma project (`npm init`, deps, tsconfig)
-- [x] Set up Supabase project + Prisma schema + run initial migration
+- [x] Set up monorepo structure (`/web`, `/documentation`)
+- [x] Initialize Next.js 16 (App Router + TypeScript + Tailwind)
+- [x] Set up Prisma schema + run initial migration
 - [x] Implement slug generation utility (8-char random alphanumeric, uniqueness check)
-- [x] ~~Implement Express API: auth middleware (Supabase JWT verification)~~ → **REMOVED** (now using admin tokens, no auth)
-- [x] ~~Implement Express API: auth routes (register, login, refresh via Supabase)~~ → **REMOVED**
-- [x] Implement Express API: portal CRUD (create with auto-slug, read, update, delete)
-- [x] ~~Implement Express API: portal steps CRUD + reorder~~ → **REMOVED** (simplified to linktree-style)
-- [x] Implement Express API: portal links CRUD
-- [x] Implement Express API: public portal endpoint (`/public/:slug`) - returns data or `requiresPin: true`
-- [x] Implement Express API: PIN verification (`/public/:slug/verify`) - bcrypt check + 7-day cookie
-- [x] Implement Express API: slug regeneration endpoint (`/portals/:id/regenerate-slug`)
-- [x] Implement Express API: admin token validation for edit access
-- [x] Add rate limiting and security measures (100 req/15min global, 10 creations/hour, 5 PIN attempts)
-- [x] Initialize `/web`: Next.js 15 project (App Router + Tailwind)
-- [x] Build Next.js: landing page (`/`) - simplified with demo placeholder
-- [x] ~~Build Next.js: auth pages (`/login`, `/register`)~~ → **REMOVED**
-- [x] Build Next.js: dashboard - project list (`/dashboard`) with localStorage-based storage
-- [x] Build Next.js: project editor (`/editor/[id]`) with settings modal
-- [x] Build Next.js: public client portal (`/p/[slug]`) - renders immediately if no PIN
-- [x] Build Next.js: PIN verification (`/p/[slug]/verify`) - shown if portal has PIN
-- [x] ~~Build Next.js: account settings (`/account`)~~ → **REMOVED**
-- [ ] Docker Compose for local dev (Supabase) - **NICE TO HAVE**
-- [ ] Write seed data / demo script (`prisma/seed.ts`)
-- [ ] Update all `/docs` documentation
+- [x] Implement admin token validation for edit access (no user accounts — admin token model)
+- [x] Implement Route Handler: portal CRUD (create with auto-slug + admin token, read, update, delete)
+- [x] Implement Route Handler: portal links CRUD
+- [x] Implement Route Handler: public portal endpoint (`/api/public/:slug`) - returns data or `requiresPin: true`
+- [x] Implement Route Handler: PIN verification (`/api/public/:slug/verify`) - bcrypt check + 7-day HMAC cookie
+- [x] Implement Route Handler: slug regeneration endpoint (`/api/portals/:id/regenerate-slug`)
+- [x] Implement Route Handler: custom slug update (`/api/portals/:id/update-slug`)
+- [x] Implement Route Handler: admin token regeneration (`/api/portals/:id/regenerate-admin`)
+- [x] Add rate limiting (in-memory: 10 creations/hour per IP, 5 PIN attempts / 15 min lockout)
+- [x] Build landing page (`/`)
+- [x] Build dashboard - project list (`/dashboard`) with localStorage-based tracking
+- [x] Build project editor (`/editor/[id]`) with settings modal
+- [x] Build public client portal (`/p/[slug]`) - renders immediately if no PIN
+- [x] Build PIN verification (`/p/[slug]/verify`) - shown if portal has PIN
+- [x] Write seed data / demo script (`prisma/seed.ts`)
+- [x] Migrate from Supabase Postgres to local SQLite (Prisma provider switched, dependencies cleaned)
 
 ## Phase 2 - Polish
 
@@ -36,11 +31,10 @@
 - [x] Error handling (inline error messages)
 - [x] Shareable link UX (copy button, regenerate button)
 - [ ] Drag-and-drop reorder for links
-- [x] PIN session cookie management (7-day expiry)
+- [x] PIN session cookie management (7-day HMAC-signed cookie)
 - [x] Landing page copy and visuals
 - [ ] SEO meta tags and Open Graph images for client portals
-- [ ] Deploy backend to Railway
-- [ ] Deploy frontend to Vercel
+- [ ] Deploy to production VPS
 - [ ] Custom domain setup
 
 ## Phase 3 - Growth (Future)
@@ -53,13 +47,18 @@
 - [ ] Custom branding (logo upload, accent color picker) - **PARTIALLY DONE** (accent color exists)
 - [ ] Portal templates
 - [x] ~~Multi-language support~~ → **NOT NEEDED FOR MVP**
-- [x] API rate limiting and abuse prevention - **DONE** (100 req/15min, 10 creations/hour, PIN lockout)
+- [x] API rate limiting and abuse prevention - **DONE** (10 creations/hour, PIN lockout)
 
 ## Architecture Changes (from original plan)
 
+### Database: Supabase Postgres → Local SQLite
+- **Original**: Hosted Postgres on Supabase
+- **New**: Local SQLite file via Prisma
+- **Why**: Simpler ops, zero cost, perfect for single-node VPS deployment. Supabase was used only as a Postgres host (no Auth/Storage/Realtime/RLS were ever wired up).
+
 ### Authentication Model Changed
 - **Original**: User accounts with Supabase Auth
-- **New**: No accounts. Projects owned via secret admin token stored in localStorage
+- **New**: No accounts. Projects owned via secret admin token stored in localStorage + httpOnly cookie
 - **Why**: Zero friction, like Excalidraw. Users just create and share.
 
 ### Project Structure Simplified
@@ -74,7 +73,7 @@
 ### Security
 - Admin token: 32-byte random string, stored hashed (bcrypt) in DB, returned plain once on creation
 - PIN: Required on every project, hashed with bcrypt, rate limited (5 attempts + 15min lockout)
-- Rate limits: Global (100/15min), Creation (10/hour), PIN (10/15min + lockout)
+- Rate limits: Creation (10/hour), PIN (10/15min + lockout)
 - Input validation: All endpoints validated with Zod, slug format checked, body size limited
 
 ## Fixes
@@ -89,6 +88,6 @@
 ## Next Steps
 
 1. Consider adding recovery email feature (backend logic exists, frontend needs recovery page)
-2. Deploy to production (Railway + Vercel)
-3. Add seed data for demo/testing
-4. Update documentation to reflect new auth model
+2. Deploy to production VPS (systemd + nginx reverse proxy)
+3. Add seed data for demo/testing - **DONE**
+4. Update documentation to reflect new architecture - **DONE**

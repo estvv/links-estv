@@ -8,26 +8,26 @@ Shareo gives freelancers a zero-friction way to share project progress and resou
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Next.js 15 (App Router) + TypeScript + Tailwind CSS |
-| Backend | Express + TypeScript + Prisma |
-| Database | Supabase (Postgres) + Supabase Auth |
-| Hosting | Vercel (frontend) + Railway (backend) |
+| Frontend + API | Next.js 16 (App Router) + TypeScript + Tailwind CSS |
+| ORM | Prisma 6 |
+| Database | SQLite (local file) |
+| Hosting | Self-hosted VPS (Node.js + reverse proxy) |
 
 ## Project Structure
 
 ```
-/web   → Next.js frontend (App Router)
-/api   → Express backend (TypeScript + Prisma)
-/docs  → Documentation
+/web   → Next.js app (App Router): pages, components, API route handlers, Prisma schema
+/documentation → Project documentation
 ```
+
+The app is a single Next.js project — there is no separate backend. All API endpoints live in `web/src/app/api/*` as Route Handlers.
 
 ## Quick Start
 
 ### Prerequisites
 
-- Node.js 18+
-- npm or yarn
-- Supabase account (or local Supabase via Docker)
+- Node.js 20+
+- npm
 
 ### 1. Clone and install dependencies
 
@@ -39,75 +39,51 @@ npm install
 
 ### 2. Set up environment variables
 
-**Backend (`/api/.env`):**
+Copy `web/.env.example` to `web/.env` and fill in the values:
 
 ```env
-# Database
-DATABASE_URL="postgresql://postgres:password@localhost:54322/postgres"
+# Database (SQLite file - relative to the prisma/ directory)
+DATABASE_URL="file:./dev.db"
 
-# Supabase
-SUPABASE_URL="http://localhost:54321"
-SUPABASE_ANON_KEY="your-anon-key"
-SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
+# Secret for HMAC cookie signing (generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+HMAC_SECRET=""
 
-# App
-PORT=3001
-NODE_ENV=development
-JWT_SECRET="your-super-secret-jwt-key"
-FRONTEND_URL="http://localhost:3000"
-```
-
-**Frontend (`/web/.env.local`):**
-
-```env
-# API
-NEXT_PUBLIC_API_URL="http://localhost:3001"
-
-# Supabase (for client-side auth)
-NEXT_PUBLIC_SUPABASE_URL="http://localhost:54321"
-NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+# App URL (used for generating portal links)
+NEXT_PUBLIC_APP_URL="http://localhost:5001"
 ```
 
 ### 3. Set up the database
 
 ```bash
-cd api
+cd web
 npx prisma generate
-npx prisma migrate dev
-npx prisma db seed  # Optional: creates demo data
+npx prisma migrate deploy
+npm run db:seed    # Optional: creates demo data (portals "fixture" and "demo")
 ```
 
-### 4. Start development servers
+### 4. Start development server
 
 ```bash
 # From root directory
 npm run dev
 ```
 
-Or run separately:
-
-```bash
-# Backend (port 3001)
-cd api && npm run dev
-
-# Frontend (port 3000)
-cd web && npm run dev
-```
+The app runs on `http://localhost:5001`.
 
 ## Architecture
 
 ### Host (Freelancer) Flow
 
-1. Host registers/logs in via Supabase Auth
-2. Host creates a portal → gets a random slug (`xK9mP2qR7n`)
-3. Host edits portal: adds steps, links, optional PIN
+1. Host creates a portal → server generates a random slug + admin token
+2. Host receives the admin token once (stored as httpOnly cookie + portal id in localStorage)
+3. Host edits portal: adds links, optional PIN, accent color
 4. Host shares the link: `shareo.app/p/xK9mP2qR7n`
 
 ### Client Flow
 
 1. Client opens shareable link
 2. If PIN is set → client enters 4-digit PIN
-3. Client sees read-only portal with progress steps and links
+3. Client sees read-only portal with links
 4. No account creation, no login, no friction
 
 ## Key Design Decisions
@@ -118,63 +94,63 @@ cd web && npm run dev
 | Optional PIN | Extra security layer for sensitive projects, not mandatory |
 | No file hosting | Links to external tools only. Zero GDPR liability, zero storage costs |
 | Read-only for clients | They cannot edit, delete, or break anything |
-| Express + Prisma | Simple, lightweight, easy to deploy |
+| SQLite local file | Zero-dependency, zero-cost, perfect for a single-node deployment on a VPS |
+| Admin tokens (not accounts) | Zero friction, like Excalidraw. Users just create and share. |
 
 ## API Endpoints
 
-### Auth (`/api/auth`)
+All endpoints are Next.js Route Handlers under `web/src/app/api/`.
 
-- `POST /register` — Register host
-- `POST /login` — Login host
-- `POST /refresh` — Refresh token
+### Portals
 
-### Portals (`/api/portals`) — Auth required
+- `POST /api/portals` — Create portal (auto-generates slug + admin token)
+- `GET /api/portals/:id` — Get portal (requires admin token)
+- `PATCH /api/portals/:id` — Update portal
+- `DELETE /api/portals/:id` — Delete portal
+- `POST /api/portals/:id/regenerate-slug` — Regenerate random slug
+- `POST /api/portals/:id/update-slug` — Set custom slug
+- `POST /api/portals/:id/regenerate-admin` — Regenerate admin token
 
-- `GET /` — List host's portals
-- `POST /` — Create portal (auto-generates slug)
-- `GET /:id` — Get portal details
-- `PATCH /:id` — Update portal
-- `DELETE /:id` — Archive portal
-- `POST /id/regenerate-slug` — Generate new slug
+### Links
 
-### Steps (`/api/portals/:id/steps`) — Auth required
+- `POST /api/portals/:id/links` — Add link
+- `PATCH /api/portals/:id/links/:linkId` — Update link
+- `DELETE /api/portals/:id/links/:linkId` — Remove link
 
-- `POST /` — Add step
-- `PATCH /:stepId` — Update step
-- `DELETE /:stepId` — Remove step
-- `PATCH /reorder` — Reorder steps
+### Public (Client Access — No Auth)
 
-### Links (`/api/portals/:id/links`) — Auth required
+- `GET /api/public/:slug` — Get portal data (returns `requiresPin: true` if PIN set)
+- `POST /api/public/:slug/verify` — Verify PIN, set 7-day cookie
 
-- `POST /` — Add link
-- `PATCH /:linkId` — Update link
-- `DELETE /:linkId` — Remove link
-- `PATCH /reorder` — Reorder links
+## Deployment (VPS)
 
-### Public (`/api/public/:slug`) — No auth
+Since the app uses a local SQLite file, it must be deployed on a persistent host (not serverless). Recommended setup on a VPS:
 
-- `GET /` — Get portal data (returns `requiresPin: true` if PIN set)
-- `POST /verify` — Verify PIN, set 7-day cookie
+1. **Clone the repo** on the VPS
+2. **Install dependencies**: `npm install`
+3. **Build**: `cd web && npm run build`
+4. **Set env vars** in `web/.env`:
+   - `DATABASE_URL` — absolute path to a persistent location outside the repo (e.g. `file:/var/lib/shareo/shareo.db`) so the DB survives `git pull` / redeploys
+   - `HMAC_SECRET` — a strong random hex string
+   - `NEXT_PUBLIC_APP_URL` — your public URL (e.g. `https://shareo.example.com`)
+5. **Run migrations + seed**:
+   ```bash
+   npx prisma migrate deploy
+   npm run db:seed   # optional
+   ```
+6. **Run the app** with a process manager (systemd / pm2):
+   ```bash
+   cd web && npm run start   # listens on port 5001 by default
+   ```
+7. **Reverse proxy** with nginx (or Caddy) to terminate TLS and forward to `localhost:5001`
 
-## Deployment
+### Backups
 
-### Backend (Railway)
-
-1. Connect GitHub repo to Railway
-2. Set environment variables
-3. Deploy
-4. Run migrations: `npx prisma migrate deploy`
-
-### Frontend (Vercel)
-
-1. Connect GitHub repo to Vercel
-2. Set environment variables
-3. Set root directory to `web`
-4. Deploy
+The entire database is a single `.db` file. Back it up periodically (e.g. cron + `sqlite3 /path/to/shareo.db ".backup /backups/shareo-$(date +%F).db"`). Stop the app or use `sqlite3`'s online backup to avoid corruption.
 
 ## Documentation
 
-See [`/docs`](./documentation/) for detailed specifications:
+See [`/documentation`](./documentation/) for detailed specifications:
 
 - [CONTEXT.md](./documentation/CONTEXT.md) — Project vision and problem/solution
 - [ARCHITECTURE.md](./documentation/ARCHITECTURE.md) — Technical architecture
