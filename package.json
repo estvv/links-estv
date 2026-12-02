@@ -1,21 +1,17 @@
 {
-  "name": "shareo",
-  "version": "0.1.0",
+  "name": "links-estv",
   "private": true,
+  "type": "module",
   "workspaces": [
-    "web"
+    "backend",
+    "frontend"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=web",
-    "build": "npm run build --workspace=web",
-    "lint": "npm run lint --workspace=web",
-    "lint:fix": "npm run lint:fix --workspace=web",
-    "db:generate": "npm run db:generate --workspace=web",
-    "db:migrate": "npm run db:migrate --workspace=web",
-    "db:seed": "npm run db:seed --workspace=web",
-    "db:studio": "npm run db:studio --workspace=web"
-  },
-  "dependencies": {
-    "bcrypt": "^6.0.0"
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "db:seed": "npm run seed -w backend"
   }
 }

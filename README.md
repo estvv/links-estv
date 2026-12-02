@@ -7,68 +7,39 @@ Shareo gives freelancers a zero-friction way to share project progress and resou
 ## Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Frontend + API | Next.js 16 (App Router) + TypeScript + Tailwind CSS |
-| ORM | Prisma 6 |
-| Database | SQLite (local file) |
-| Hosting | Self-hosted VPS (Node.js + reverse proxy) |
+|-------|------------|
+| Frontend | React 18 + Vite + TypeScript + Tailwind CSS, static files served by nginx |
+| API | Express 5 + TypeScript |
+| Database | SQLite (better-sqlite3), one file in `data/links.db` |
+| Validation | Zod |
+| Hosting | Docker on the VPS, behind Caddy: https://links.estv.fr |
 
 ## Project Structure
 
 ```
-/web   → Next.js app (App Router): pages, components, API route handlers, Prisma schema
-/documentation → Project documentation
+/backend        → Express API: routes/portals.ts (admin), routes/public.ts (clients), db.ts (schema)
+/frontend       → React app: pages/, components/, lib/api.ts
+/deploy         → CI/CD (shared estv scripts) and project.sh
+/documentation  → Project documentation
 ```
 
-The app is a single Next.js project  there is no separate backend. All API endpoints live in `web/src/app/api/*` as Route Handlers.
+Until December 2026 this was a Next.js + Prisma app (`web/`); it was moved to this lighter stack with the same pages, API, cookies and database schema, so a database made by the old version opens as is.
 
 ## Quick Start
 
-### Prerequisites
-
-- Node.js 20+
-- npm
-
-### 1. Clone and install dependencies
+Node.js 22+.
 
 ```bash
-git clone https://github.com/your-repo/shareo.git
-cd shareo
 npm install
+cp .env.example .env           # HMAC_SECRET (any value in dev)
+npm run dev:backend            # API on :5002, database in data/links.db
+npm run dev:frontend           # http://localhost:5001
+npm run db:seed                # optional: portals "fixture" (PIN 1234) and "demo" (PIN 5678)
 ```
 
-### 2. Set up environment variables
+Or with Docker: `cp docker-compose.override.example.yml docker-compose.override.yml && docker compose up` → http://127.0.0.1:8098.
 
-Copy `web/.env.example` to `web/.env` and fill in the values:
-
-```env
-# Database (SQLite file - relative to the prisma/ directory)
-DATABASE_URL="file:./dev.db"
-
-# Secret for HMAC cookie signing (generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
-HMAC_SECRET=""
-
-# App URL (used for generating portal links)
-NEXT_PUBLIC_APP_URL="http://localhost:5001"
-```
-
-### 3. Set up the database
-
-```bash
-cd web
-npx prisma generate
-npx prisma migrate deploy
-npm run db:seed    # Optional: creates demo data (portals "fixture" and "demo")
-```
-
-### 4. Start development server
-
-```bash
-# From root directory
-npm run dev
-```
-
-The app runs on `http://localhost:5001`.
+Checks: `npm run typecheck` and `npm test`.
 
 ## Architecture
 
@@ -99,7 +70,7 @@ The app runs on `http://localhost:5001`.
 
 ## API Endpoints
 
-All endpoints are Next.js Route Handlers under `web/src/app/api/`.
+All endpoints are Express routes in `backend/src/routes/`.
 
 ### Portals
 
@@ -124,29 +95,15 @@ All endpoints are Next.js Route Handlers under `web/src/app/api/`.
 
 ## Deployment (VPS)
 
-Since the app uses a local SQLite file, it must be deployed on a persistent host (not serverless). Recommended setup on a VPS:
+Every push to `main` is checked, then deployed on the VPS (backup of `data/`, switch, `/health` check, automatic rollback): see [docs/DEPLOY.md](docs/DEPLOY.md). First time on the VPS:
 
-1. **Clone the repo** on the VPS
-2. **Install dependencies**: `npm install`
-3. **Build**: `cd web && npm run build`
-4. **Set env vars** in `web/.env`:
-   - `DATABASE_URL`  absolute path to a persistent location outside the repo (e.g. `file:/var/lib/shareo/shareo.db`) so the DB survives `git pull` / redeploys
-   - `HMAC_SECRET`  a strong random hex string
-   - `NEXT_PUBLIC_APP_URL`  your public URL (e.g. `https://shareo.example.com`)
-5. **Run migrations + seed**:
-   ```bash
-   npx prisma migrate deploy
-   npm run db:seed   # optional
-   ```
-6. **Run the app** with a process manager (systemd / pm2):
-   ```bash
-   cd web && npm run start   # listens on port 5001 by default
-   ```
-7. **Reverse proxy** with nginx (or Caddy) to terminate TLS and forward to `localhost:5001`
+```bash
+cd ~/projects && git clone git@github.com:estvv/links-estv.git && cd links-estv
+echo "HMAC_SECRET=$(openssl rand -hex 32)" > .env
+docker compose up -d --build
+```
 
-### Backups
-
-The entire database is a single `.db` file. Back it up periodically (e.g. cron + `sqlite3 /path/to/shareo.db ".backup /backups/shareo-$(date +%F).db"`). Stop the app or use `sqlite3`'s online backup to avoid corruption.
+The database is `data/links.db`, saved by each deploy into `backups/` (`deploy/restore.sh` to put one back).
 
 ## Documentation
 

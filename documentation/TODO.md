@@ -53,7 +53,7 @@
 
 ### Database: Supabase Postgres → Local SQLite
 - **Original**: Hosted Postgres on Supabase
-- **New**: Local SQLite file via Prisma
+- **New**: Local SQLite file (via Prisma, then better-sqlite3 since the move off Next.js)
 - **Why**: Simpler ops, zero cost, perfect for single-node VPS deployment. Supabase was used only as a Postgres host (no Auth/Storage/Realtime/RLS were ever wired up).
 
 ### Authentication Model Changed
@@ -84,6 +84,8 @@
 - [ ] Center the modal of PIN verification
 - [ ] Every project palette color should depend on the color that user choose when creating the project
 - [ ] User should not be able to update the hex of the color (the color choice should be fix / hardcoded)
+
+- [x] Move off Next.js: React + Vite frontend (nginx) and Express API, same pages, API and database (Dec 2026)
 
 ## Next Steps
 

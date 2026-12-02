@@ -4,8 +4,8 @@
 
 This document outlines the routing architecture for the Shareo platform.
 
-- **Stack**: Next.js 16 (App Router) + TypeScript + Tailwind CSS + Prisma + SQLite
-- **API**: Next.js Route Handlers (no separate backend service)
+- **Stack**: React + Vite + Tailwind CSS (frontend), Express + SQLite (backend), TypeScript
+- **API**: Express routes in `backend/src/routes/`, behind nginx (`/api`)
 
 ---
 
@@ -15,12 +15,12 @@ This document outlines the routing architecture for the Shareo platform.
 
 | Route | File | Description | Auth |
 |-------|------|-------------|------|
-| `/` | `app/page.tsx` | Marketing landing page | None |
-| `/new` | `app/new/page.tsx` | Create a new portal | None |
-| `/dashboard` | `app/dashboard/page.tsx` | List of portals (from localStorage) | Browser-side (portal IDs in localStorage) |
-| `/editor/[id]` | `app/editor/[id]/page.tsx` | Edit portal: links, PIN, accent color | Admin token cookie |
-| `/p/[slug]` | `app/p/[slug]/page.tsx` | Client-facing portal page (slug is random unguessable string) | Link-only (or PIN if set) |
-| `/p/[slug]/verify` | `app/p/[slug]/verify/page.tsx` | 4-digit PIN verification (only if host set a PIN) | None |
+| `/` | `frontend/src/pages/HomePage.tsx` | Marketing landing page | None |
+| `/new` | `frontend/src/pages/NewProjectPage.tsx` | Create a new portal | None |
+| `/dashboard` | `frontend/src/pages/DashboardPage.tsx` | List of portals (from localStorage) | Browser-side (portal IDs in localStorage) |
+| `/editor/[id]` | `frontend/src/pages/EditorPage.tsx` | Edit portal: links, PIN, accent color | Admin token cookie |
+| `/p/[slug]` | `frontend/src/pages/PublicProjectPage.tsx` | Client-facing portal page (slug is random unguessable string) | Link-only (or PIN if set) |
+| `/p/[slug]/verify` | `frontend/src/pages/PinVerifyPage.tsx` | 4-digit PIN verification (only if host set a PIN) | None |
 
 **Client access flow:**
 1. Host creates portal → gets random slug (e.g., `xK9mP2qR7n`)
@@ -30,9 +30,9 @@ This document outlines the routing architecture for the Shareo platform.
 
 ---
 
-## 3. API Routes (Next.js Route Handlers)
+## 3. API Routes
 
-All routes are defined in `web/src/app/api/` and mounted automatically by Next.js.
+All routes are defined in `backend/src/routes/` (`portals.ts`, `public.ts`) and mounted in `backend/src/app.ts`.
 
 ### 3.1 Portals (Admin Token Required)
 
@@ -123,7 +123,7 @@ All API responses follow a consistent structure:
 
 ```
 ┌─────────────┐     ┌──────────────────┐
-│  Client     │────►│ Next.js Route    │────► DB lookup by slug
+│  Client     │────►│ Express route    │────► DB lookup by slug
 │  clicks     │     │ /api/public/:slug│
 │  shareable  │     └─────────┬────────┘
 │  link       │               │

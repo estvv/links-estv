@@ -2,10 +2,11 @@
 
 ## 1. Overview
 
-Shareo is a single Next.js application (App Router) backed by a local SQLite database via Prisma. There is no separate backend service  all API endpoints are Next.js Route Handlers.
+Shareo is a React (Vite) frontend served by nginx and a small Express API backed by a local SQLite file (better-sqlite3). Until December 2026 it was one Next.js + Prisma app; the move kept the pages, the API, the cookies and the database schema.
 
 ```
-/web   → Next.js 16 (App Router): pages, components, API route handlers
+/frontend → React + Vite: pages, components
+/backend  → Express API: portal and public routes, SQLite
 /documentation → Project documentation
 ```
 
@@ -26,10 +27,10 @@ Client Browser                     Freelancer (Host) Browser
        │                         │  cookie)       │
        │                         └───────┬────────┘
        │         ┌────────────┐          │
-       └───────► │ Next.js    │◄─────────┘
+       └───────► │ Express    │◄─────────┘
                  │ Route      │
                  │ Handlers   │
-                 │ (Prisma)   │
+                 │ (SQLite)   │
                  └─────┬──────┘
                        │
                 ┌──────┴──────┐
@@ -40,9 +41,9 @@ Client Browser                     Freelancer (Host) Browser
 
 ### Request Flow
 
-1. **Host access**: Browser → Next.js Route Handler → verifies admin token (bcrypt compare against stored hash) → DB via Prisma
-2. **Client portal**: Client clicks shareable link → Next.js → Route Handler `/api/public/:slug` → DB → renders read-only page
-3. **PIN verification** (optional): Client enters 4-digit PIN → Route Handler `/api/public/:slug/verify` → bcrypt check → 7-day HMAC-signed cookie
+1. **Host access**: Browser → nginx → Express → verifies admin token (bcrypt compare against stored hash) → SQLite
+2. **Client portal**: Client clicks shareable link → React page → `/api/public/:slug` → DB → renders read-only page
+3. **PIN verification** (optional): Client enters 4-digit PIN → `/api/public/:slug/verify` → bcrypt check → 7-day HMAC-signed cookie
 
 ## 3. Client Access Architecture
 
@@ -66,19 +67,17 @@ The slug is a random 8-character alphanumeric string (~218 trillion combinations
 ## 4. Key Directories
 
 ```
-/web/
-  src/
-    app/                    → Next.js App Router pages
-      api/                  → Route Handlers (API endpoints)
-        portals/            → Portal CRUD (admin token protected)
-        public/             → Public portal access (slug + optional PIN)
-      components/            → Reusable UI components
-      lib/                  → Prisma client, crypto helpers, API client
-  prisma/
-    schema.prisma           → Database schema (SQLite)
-    migrations/             → Generated migration files
-    seed.ts                 → Demo data
-  package.json
+/backend/src/
+  routes/portals.ts         → Portal CRUD (admin token protected)
+  routes/public.ts          → Public portal access (slug + optional PIN)
+  db.ts                     → Database schema (SQLite), created at start
+  crypto.ts, slug.ts        → HMAC cookies, slug generation
+  scripts/seed.ts           → Demo data
+/frontend/src/
+  pages/                    → One file per page (react-router, App.tsx)
+  components/               → Reusable UI components
+  lib/                      → API client, theme, helpers
+/frontend/nginx.conf        → Static files, /api proxy, security headers
 ```
 
 ## 5. Design Principles
@@ -105,7 +104,7 @@ Host (no account)                   Client (no account)
  Admin token (cookie)           Shareable link (/p/xK9mP2qR7n)
       │                                    │
       ▼                                    ▼
- Route Handler verifies         Route Handler looks up slug in DB
+ API verifies                   API looks up slug in DB
  admin token via bcrypt               │
                                  ┌────┴────────┐
                                  │ PIN set?     │
@@ -127,18 +126,18 @@ Host (no account)                   Client (no account)
 
 ## 7. Error Handling
 
-- Route Handlers return structured JSON errors: `{ "error": "code", "message": "description" }`
-- Next.js pages handle API errors with user-friendly UI
+- API routes return structured JSON errors: `{ "error": "code", "message": "description" }`
+- React pages handle API errors with user-friendly UI
 - Public portal: 404 for invalid slugs, PIN form for protected portals
 
 ## 8. Security
 
-- Security headers set in `web/src/middleware.ts` (CSP, X-Frame-Options, HSTS, etc.)
+- Security headers set in `frontend/nginx.conf` (CSP, X-Frame-Options, etc.); HSTS comes from Caddy
 - Rate limiting on portal creation (10/hour per IP, in-memory) and PIN verification (5 attempts / 15 min lockout)
 - No sensitive data in URLs (PIN is posted, not in query string)
 - Slugs are random unguessable strings  effectively secret tokens
 - Admin tokens are bcrypt-hashed at rest; plaintext returned only once on creation
-- All inputs validated with Zod schemas in each Route Handler
+- All inputs validated with Zod schemas in each API route
 
 ## 9. Deployment
 
