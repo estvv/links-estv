@@ -1,8 +1,8 @@
 # Shareo
 
-**Linktree for B2B** — A minimalist client portal for freelancers and small agencies.
+**Linktree for B2B**  A minimalist client portal for freelancers and small agencies.
 
-Shareo gives freelancers a zero-friction way to share project progress and resource links with their clients. The host creates a portal, copies the shareable link, sends it to their client. The client clicks it — instant access, no account, no passwords.
+Shareo gives freelancers a zero-friction way to share project progress and resource links with their clients. The host creates a portal, copies the shareable link, sends it to their client. The client clicks it  instant access, no account, no passwords.
 
 ## Tech Stack
 
@@ -20,7 +20,7 @@ Shareo gives freelancers a zero-friction way to share project progress and resou
 /documentation → Project documentation
 ```
 
-The app is a single Next.js project — there is no separate backend. All API endpoints live in `web/src/app/api/*` as Route Handlers.
+The app is a single Next.js project  there is no separate backend. All API endpoints live in `web/src/app/api/*` as Route Handlers.
 
 ## Quick Start
 
@@ -103,24 +103,24 @@ All endpoints are Next.js Route Handlers under `web/src/app/api/`.
 
 ### Portals
 
-- `POST /api/portals` — Create portal (auto-generates slug + admin token)
-- `GET /api/portals/:id` — Get portal (requires admin token)
-- `PATCH /api/portals/:id` — Update portal
-- `DELETE /api/portals/:id` — Delete portal
-- `POST /api/portals/:id/regenerate-slug` — Regenerate random slug
-- `POST /api/portals/:id/update-slug` — Set custom slug
-- `POST /api/portals/:id/regenerate-admin` — Regenerate admin token
+- `POST /api/portals`  Create portal (auto-generates slug + admin token)
+- `GET /api/portals/:id`  Get portal (requires admin token)
+- `PATCH /api/portals/:id`  Update portal
+- `DELETE /api/portals/:id`  Delete portal
+- `POST /api/portals/:id/regenerate-slug`  Regenerate random slug
+- `POST /api/portals/:id/update-slug`  Set custom slug
+- `POST /api/portals/:id/regenerate-admin`  Regenerate admin token
 
 ### Links
 
-- `POST /api/portals/:id/links` — Add link
-- `PATCH /api/portals/:id/links/:linkId` — Update link
-- `DELETE /api/portals/:id/links/:linkId` — Remove link
+- `POST /api/portals/:id/links`  Add link
+- `PATCH /api/portals/:id/links/:linkId`  Update link
+- `DELETE /api/portals/:id/links/:linkId`  Remove link
 
-### Public (Client Access — No Auth)
+### Public (Client Access  No Auth)
 
-- `GET /api/public/:slug` — Get portal data (returns `requiresPin: true` if PIN set)
-- `POST /api/public/:slug/verify` — Verify PIN, set 7-day cookie
+- `GET /api/public/:slug`  Get portal data (returns `requiresPin: true` if PIN set)
+- `POST /api/public/:slug/verify`  Verify PIN, set 7-day cookie
 
 ## Deployment (VPS)
 
@@ -130,9 +130,9 @@ Since the app uses a local SQLite file, it must be deployed on a persistent host
 2. **Install dependencies**: `npm install`
 3. **Build**: `cd web && npm run build`
 4. **Set env vars** in `web/.env`:
-   - `DATABASE_URL` — absolute path to a persistent location outside the repo (e.g. `file:/var/lib/shareo/shareo.db`) so the DB survives `git pull` / redeploys
-   - `HMAC_SECRET` — a strong random hex string
-   - `NEXT_PUBLIC_APP_URL` — your public URL (e.g. `https://shareo.example.com`)
+   - `DATABASE_URL`  absolute path to a persistent location outside the repo (e.g. `file:/var/lib/shareo/shareo.db`) so the DB survives `git pull` / redeploys
+   - `HMAC_SECRET`  a strong random hex string
+   - `NEXT_PUBLIC_APP_URL`  your public URL (e.g. `https://shareo.example.com`)
 5. **Run migrations + seed**:
    ```bash
    npx prisma migrate deploy
@@ -152,12 +152,12 @@ The entire database is a single `.db` file. Back it up periodically (e.g. cron +
 
 See [`/documentation`](./documentation/) for detailed specifications:
 
-- [CONTEXT.md](./documentation/CONTEXT.md) — Project vision and problem/solution
-- [ARCHITECTURE.md](./documentation/ARCHITECTURE.md) — Technical architecture
-- [DATABASE.md](./documentation/DATABASE.md) — Database schema
-- [ROUTES.md](./documentation/ROUTES.md) — API routes and frontend pages
-- [PAGES.md](./documentation/PAGES.md) — Page specifications
-- [TODO.md](./documentation/TODO.md) — Implementation roadmap
+- [CONTEXT.md](./documentation/CONTEXT.md)  Project vision and problem/solution
+- [ARCHITECTURE.md](./documentation/ARCHITECTURE.md)  Technical architecture
+- [DATABASE.md](./documentation/DATABASE.md)  Database schema
+- [ROUTES.md](./documentation/ROUTES.md)  API routes and frontend pages
+- [PAGES.md](./documentation/PAGES.md)  Page specifications
+- [TODO.md](./documentation/TODO.md)  Implementation roadmap
 
 ## License
 

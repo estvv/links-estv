@@ -11,7 +11,7 @@
 | `git push`   | "push to remote" or "push this"             |
 | `git reset`  | "revert" or "reset commits"                 |
 | Delete files | "delete", "remove", or "clean up"           |
-| `.env` edit  | Only `.env.example` — never real secrets    |
+| `.env` edit  | Only `.env.example`  never real secrets    |
 
 ---
 
@@ -74,10 +74,10 @@ backend/routes/    → controllers/ → services/ (Prisma queries)
 
 ### Key Directories
 
-- `backend/src/__tests__/` — all backend tests (not co-located with source)
-- `frontend/src/pages/admin/` — SuperAdmin dashboard (real data, Recharts)
-- `bruno/` — API test collection (run with Bruno client)
-- `documentation/` — CONTEXT, API, DATABASE, ROUTES, PAGES, ARCHITECTURE docs
+- `backend/src/__tests__/`  all backend tests (not co-located with source)
+- `frontend/src/pages/admin/`  SuperAdmin dashboard (real data, Recharts)
+- `bruno/`  API test collection (run with Bruno client)
+- `documentation/`  CONTEXT, API, DATABASE, ROUTES, PAGES, ARCHITECTURE docs
 
 ---
 
@@ -85,15 +85,15 @@ backend/routes/    → controllers/ → services/ (Prisma queries)
 
 1. **Prisma generate is required** before backend builds/typechecks; stale client causes runtime errors
 2. **Backend tests are single-threaded** (vitest `singleThread: true`)
-3. **Pre-push hook runs backend tests** — push fails if tests fail
-4. **Pre-commit hook validates commit messages** — must match `type(scope): description`
+3. **Pre-push hook runs backend tests**  push fails if tests fail
+4. **Pre-commit hook validates commit messages**  must match `type(scope): description`
 5. **Test DB is separate**: `atomegroup_test` (not `atomegroup`)
 6. **CI uses Node 24** (not latest)
 7. **Mistral AI**: CV extraction uses `mistral-large-latest` with 120s timeout; search uses `mistral-small-latest`
-8. **Scaleway signed URLs expire** — regenerate on each access
+8. **Scaleway signed URLs expire**  regenerate on each access
 9. **INSEE API cache**: 24h TTL, clear via `DELETE /api/siret/cache`
-10. **Admin panel uses Recharts** for dashboard charts — don't add another chart library
-11. **Schema drift between Prisma schema and DB causes 500 errors** — always run `npx prisma migrate deploy` after schema changes
+10. **Admin panel uses Recharts** for dashboard charts  don't add another chart library
+11. **Schema drift between Prisma schema and DB causes 500 errors**  always run `npx prisma migrate deploy` after schema changes
 
 ---
 
@@ -107,11 +107,11 @@ The SuperAdmin dashboard at `/admin` uses a tab-based layout. All tabs pull real
 - **Intercontrats, Needs, Tags**: Read-only tables (no admin archive/edit APIs exist)
 - **Logs**: Real audit trail from `GET /api/admin/logs`
 - **GDPR**: Export/erase with confirmation modal (text validation enforced)
-- **Settings tab removed** — no backend for settings exists
+- **Settings tab removed**  no backend for settings exists
 
 New admin hooks: `useAdminStats`, `useToggleCompanyStatus`, `useUpdateCompanyPlan` (in `hooks/useAdmin.ts`)
 
-New admin endpoint: `GET /api/admin/stats` — returns counts, plan distribution, growth rates, activity timeline, recent logs
+New admin endpoint: `GET /api/admin/stats`  returns counts, plan distribution, growth rates, activity timeline, recent logs
 
 ---
 

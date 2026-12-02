@@ -6,7 +6,7 @@
 - [x] Initialize Next.js 16 (App Router + TypeScript + Tailwind)
 - [x] Set up Prisma schema + run initial migration
 - [x] Implement slug generation utility (8-char random alphanumeric, uniqueness check)
-- [x] Implement admin token validation for edit access (no user accounts — admin token model)
+- [x] Implement admin token validation for edit access (no user accounts  admin token model)
 - [x] Implement Route Handler: portal CRUD (create with auto-slug + admin token, read, update, delete)
 - [x] Implement Route Handler: portal links CRUD
 - [x] Implement Route Handler: public portal endpoint (`/api/public/:slug`) - returns data or `requiresPin: true`

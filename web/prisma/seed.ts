@@ -56,7 +56,7 @@ async function main() {
           { label: 'Stripe', url: 'https://stripe.com', icon: 'globe', position: 24 },
           // Q&A
           { label: 'Stack Overflow', url: 'https://stackoverflow.com', icon: 'globe', position: 25 },
-          // Generic (no brand match — shows link icon with accent color)
+          // Generic (no brand match  shows link icon with accent color)
           { label: 'Email Me', url: 'mailto:hello@example.com', icon: 'globe', position: 26 },
         ],
       },

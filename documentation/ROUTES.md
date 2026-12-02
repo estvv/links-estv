@@ -54,14 +54,14 @@ All routes are defined in `web/src/app/api/` and mounted automatically by Next.j
 | `PATCH` | `/api/portals/:id/links/:linkId` | Admin token | Update link (label, URL, icon) |
 | `DELETE` | `/api/portals/:id/links/:linkId` | Admin token | Remove link |
 
-### 3.3 Public Portal (Client Access — No Auth)
+### 3.3 Public Portal (Client Access  No Auth)
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | `GET` | `/api/public/:slug` | None | Get portal page data by random slug. Returns portal data if no PIN set, or `requiresPin: true` if PIN is set. |
 | `POST` | `/api/public/:slug/verify` | None | Verify 4-digit PIN. On success, sets a 7-day HMAC-signed cookie. |
 
-**Security note**: The random slug (e.g., `xK9mP2qR7n`) acts as authentication. Invalid slugs return 404, indistinguishable from a valid but non-existent slug — no information leakage.
+**Security note**: The random slug (e.g., `xK9mP2qR7n`) acts as authentication. Invalid slugs return 404, indistinguishable from a valid but non-existent slug  no information leakage.
 
 ---
 
@@ -88,7 +88,7 @@ All API responses follow a consistent structure:
 
 ## 5. Authentication Flow
 
-### Host (Freelancer) — Admin Token Model
+### Host (Freelancer)  Admin Token Model
 
 ```
 ┌─────────────┐     ┌─────────────────┐     ┌────────────────────┐

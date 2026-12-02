@@ -2,9 +2,9 @@
 
 ## 1. Overview
 
-Shareo uses a local SQLite database file accessed via Prisma. The schema is intentionally minimal — only text strings, URLs, and status labels are stored. No files, no blobs, no complex relations.
+Shareo uses a local SQLite database file accessed via Prisma. The schema is intentionally minimal  only text strings, URLs, and status labels are stored. No files, no blobs, no complex relations.
 
-**Key design decision**: The portal slug is a random unguessable string (e.g., `xK9mP2qR7n`). The URL itself serves as authentication for clients — no separate accounts or tokens needed.
+**Key design decision**: The portal slug is a random unguessable string (e.g., `xK9mP2qR7n`). The URL itself serves as authentication for clients  no separate accounts or tokens needed.
 
 Prisma is used as the ORM. The schema is defined in `web/prisma/schema.prisma` and migrations are managed via `npx prisma migrate`.
 
@@ -16,7 +16,7 @@ portals
   └─── portal_links
 ```
 
-There are no user/account tables. Clients do not have a record — they access portals via the unguessable shareable link URL. Hosts are authenticated via a per-portal admin token (stored as a bcrypt hash in `portals.admin_token`).
+There are no user/account tables. Clients do not have a record  they access portals via the unguessable shareable link URL. Hosts are authenticated via a per-portal admin token (stored as a bcrypt hash in `portals.admin_token`).
 
 ## 3. Prisma Schema
 

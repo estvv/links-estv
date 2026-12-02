@@ -54,7 +54,7 @@ This document provides a detailed breakdown of every screen in the Shareo platfo
 - **Description**: The client-facing portal page. Accessed via the random shareable link (e.g., `/p/xK9mP2qR7n`). No account required. Shows project name, and large link buttons. If no PIN is set, the portal renders immediately. If a PIN is set and no valid session cookie exists, redirects to PIN verification.
 - **Components**: `LinkButton`, `PortalHeader`
 
-### 3.2 PIN Verification (Optional — Only If PIN Set)
+### 3.2 PIN Verification (Optional  Only If PIN Set)
 
 - **Route**: `/p/[slug]/verify`
 - **File**: `web/src/app/p/[slug]/verify/page.tsx`
@@ -70,7 +70,7 @@ This document provides a detailed breakdown of every screen in the Shareo platfo
 
 - **Route**: All unmatched routes
 - **File**: `web/src/app/not-found.tsx`
-- **Description**: 404 page. Shown for invalid portal slugs (random slugs that don't exist in DB are indistinguishable from real ones — no information leakage).
+- **Description**: 404 page. Shown for invalid portal slugs (random slugs that don't exist in DB are indistinguishable from real ones  no information leakage).
 
 ### 4.2 Server Error
 

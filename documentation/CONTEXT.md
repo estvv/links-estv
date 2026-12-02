@@ -2,9 +2,9 @@
 
 ## 1. Project Vision
 
-**Shareo** is a hyper-minimalist client portal SaaS — the "Linktree for B2B services."
+**Shareo** is a hyper-minimalist client portal SaaS  the "Linktree for B2B services."
 
-A freelancer (host) creates a clean, read-only web page for each client. The page shows a project progress bar and large, clear buttons linking to external tools (Google Drive, Figma, Stripe invoice, etc.). The host copies the shareable link and sends it to their client. The client clicks it — instant access, no account creation, no passwords.
+A freelancer (host) creates a clean, read-only web page for each client. The page shows a project progress bar and large, clear buttons linking to external tools (Google Drive, Figma, Stripe invoice, etc.). The host copies the shareable link and sends it to their client. The client clicks it  instant access, no account creation, no passwords.
 
 ## 2. The Problem & Solution
 
@@ -12,7 +12,7 @@ A freelancer (host) creates a clean, read-only web page for each client. The pag
 
 - **Repetitive questions**: Freelancers waste hours answering emails like "Where is the invoice?" or "Can you resend the Drive link?"
 - **Tool overload**: Existing client portals (Notion templates, Ahsuite, Motion.io) are heavy, expensive ($30–50/mo), and require clients to create accounts
-- **Feature creep**: Competitors build internal chats, file hosting, and task managers — making tools complex and hard to adopt
+- **Feature creep**: Competitors build internal chats, file hosting, and task managers  making tools complex and hard to adopt
 
 ### The Solution
 
@@ -27,7 +27,7 @@ A strictly minimal "router of links" that refuses feature creep:
 
 | | Host (Freelancer) | Client |
 |---|---|---|
-| **Account** | No — admin token per portal (stored as httpOnly cookie) | No — never creates an account |
+| **Account** | No  admin token per portal (stored as httpOnly cookie) | No  never creates an account |
 | **Access** | Dashboard at `/dashboard` (portal IDs tracked in localStorage) | Shareable link at `/p/{slug}` only |
 | **Abilities** | Create, edit, manage portals | View portal, click links |
 | **Auth method** | Secret admin token (32-byte random, bcrypt-hashed in DB) | The URL itself (random unguessable slug) |
@@ -35,7 +35,7 @@ A strictly minimal "router of links" that refuses feature creep:
 
 ## 4. How Client Access Works
 
-The shareable URL is the primary authentication for clients. The slug is a random, unguessable string — not a human-readable name.
+The shareable URL is the primary authentication for clients. The slug is a random, unguessable string  not a human-readable name.
 
 **Flow:**
 1. Host creates a portal → Shareo generates a random slug (e.g., `xK9mP2qR7n`)
@@ -43,7 +43,7 @@ The shareable URL is the primary authentication for clients. The slug is a rando
 3. Client clicks the link → instant access to the read-only portal
 4. If the host set a PIN, the client must enter it before viewing (7-day session cookie)
 
-**Why this works:** Like a Google Docs share link — the URL is secret enough. A random 8-character alphanumeric slug has ~218 trillion combinations. Adding a PIN is optional for extra-sensitive projects.
+**Why this works:** Like a Google Docs share link  the URL is secret enough. A random 8-character alphanumeric slug has ~218 trillion combinations. Adding a PIN is optional for extra-sensitive projects.
 
 ## 5. Target Audience
 
@@ -61,7 +61,7 @@ The shareable URL is the primary authentication for clients. The slug is a rando
 
 ## 7. Monetization
 
-**Currently free** — no payments, no limits, no watermarks.
+**Currently free**  no payments, no limits, no watermarks.
 
 Future options when ready to monetize:
 - Low-cost subscription ($9–14/mo)

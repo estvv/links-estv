@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Shareo is a single Next.js application (App Router) backed by a local SQLite database via Prisma. There is no separate backend service — all API endpoints are Next.js Route Handlers.
+Shareo is a single Next.js application (App Router) backed by a local SQLite database via Prisma. There is no separate backend service  all API endpoints are Next.js Route Handlers.
 
 ```
 /web   → Next.js 16 (App Router): pages, components, API route handlers
@@ -85,8 +85,8 @@ The slug is a random 8-character alphanumeric string (~218 trillion combinations
 
 | Principle | Implementation |
 |-----------|---------------|
-| No file hosting | Only store URLs — zero GDPR liability, zero storage costs |
-| Shareable link IS auth | Random unguessable slug (`xK9mP2qR7n`) — no client accounts needed |
+| No file hosting | Only store URLs  zero GDPR liability, zero storage costs |
+| Shareable link IS auth | Random unguessable slug (`xK9mP2qR7n`)  no client accounts needed |
 | Optional PIN | Extra protection for sensitive projects, 7-day HMAC-signed cookie |
 | Read-only for clients | Clients can only view and click links |
 | UNIX philosophy | Do one thing perfectly: route links to clients |
@@ -136,7 +136,7 @@ Host (no account)                   Client (no account)
 - Security headers set in `web/src/middleware.ts` (CSP, X-Frame-Options, HSTS, etc.)
 - Rate limiting on portal creation (10/hour per IP, in-memory) and PIN verification (5 attempts / 15 min lockout)
 - No sensitive data in URLs (PIN is posted, not in query string)
-- Slugs are random unguessable strings — effectively secret tokens
+- Slugs are random unguessable strings  effectively secret tokens
 - Admin tokens are bcrypt-hashed at rest; plaintext returned only once on creation
 - All inputs validated with Zod schemas in each Route Handler
 
@@ -151,4 +151,4 @@ The app runs as a single Node.js process on a VPS, with a persistent SQLite file
 | Reverse proxy | nginx or Caddy (TLS termination) |
 | Database | Single SQLite `.db` file on persistent volume |
 
-Because the database is a local file, the app **cannot** be deployed to serverless platforms (Vercel, etc.) — the file would not persist between requests. Deploy on a VPS or any host with a persistent filesystem.
+Because the database is a local file, the app **cannot** be deployed to serverless platforms (Vercel, etc.)  the file would not persist between requests. Deploy on a VPS or any host with a persistent filesystem.
